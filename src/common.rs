@@ -2518,7 +2518,7 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 // FleetDesk Assistance: our self-hosted RustDesk server, fixed at build time
 // (FLEETDESK_RENDEZVOUS_SERVER, FLEETDESK_RS_PUB_KEY) and read-only in the app,
 // so phones never need a manual setup nor reach the public RustDesk servers.
-fn apply_fleetdesk_server() {
+pub fn apply_fleetdesk_server() {
     let (Some(server), Some(key)) = (
         option_env!("FLEETDESK_RENDEZVOUS_SERVER"),
         option_env!("FLEETDESK_RS_PUB_KEY"),
@@ -2531,6 +2531,9 @@ fn apply_fleetdesk_server() {
         server.to_owned(),
     );
     settings.insert(keys::OPTION_KEY.to_owned(), key.to_owned());
+    // Empty and fixed: the relay is derived from our server, and there is no API server.
+    settings.insert(keys::OPTION_RELAY_SERVER.to_owned(), String::new());
+    settings.insert(keys::OPTION_API_SERVER.to_owned(), String::new());
     // Updates come from managed Google Play, never from RustDesk's releases.
     config::OVERWRITE_LOCAL_SETTINGS
         .write()

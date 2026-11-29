@@ -3095,6 +3095,8 @@ pub mod server_side {
         }
         #[cfg(not(debug_assertions))]
         crate::platform::android_log::initialize();
+        // FleetDesk Assistance: the boot-started service must use our server too.
+        crate::common::apply_fleetdesk_server();
         if let Ok(custom_client_config) = env.get_string(&custom_client_config) {
             if !custom_client_config.is_empty() {
                 let custom_client_config: String = custom_client_config.into();

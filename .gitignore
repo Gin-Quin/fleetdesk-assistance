@@ -60,3 +60,6 @@ flutter/web/
 /third_party/libdrmtap/
 # Local git worktrees
 .worktrees/
+
+# FleetDesk Assistance: the server key pair never enters this public repository.
+/fleetdesk/server/data/
