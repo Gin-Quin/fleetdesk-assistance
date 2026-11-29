@@ -1,0 +1,21 @@
+# FleetDesk Assistance server: RustDesk ID/rendezvous (hbbs) and relay (hbbr).
+# Put id_ed25519 and id_ed25519.pub (the key pair the app is built with) in ./data
+# before the first start, or hbbs generates a new pair that the app will not accept.
+# Open on the VM: 21115/tcp, 21116/tcp+udp, 21117/tcp.
+services:
+  hbbs:
+    image: rustdesk/rustdesk-server:1
+    # -k _: only clients holding our public key may connect.
+    command: hbbs -k _
+    volumes:
+      - ./data:/root
+    network_mode: host
+    depends_on: [hbbr]
+    restart: unless-stopped
+  hbbr:
+    image: rustdesk/rustdesk-server:1
+    command: hbbr -k _
+    volumes:
+      - ./data:/root
+    network_mode: host
+    restart: unless-stopped

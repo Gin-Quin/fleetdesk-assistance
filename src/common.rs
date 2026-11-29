@@ -2515,7 +2515,31 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+// FleetDesk Assistance: our self-hosted RustDesk server, fixed at build time
+// (FLEETDESK_RENDEZVOUS_SERVER, FLEETDESK_RS_PUB_KEY) and read-only in the app,
+// so phones never need a manual setup nor reach the public RustDesk servers.
+fn apply_fleetdesk_server() {
+    let (Some(server), Some(key)) = (
+        option_env!("FLEETDESK_RENDEZVOUS_SERVER"),
+        option_env!("FLEETDESK_RS_PUB_KEY"),
+    ) else {
+        return;
+    };
+    let mut settings = config::OVERWRITE_SETTINGS.write().unwrap();
+    settings.insert(
+        keys::OPTION_CUSTOM_RENDEZVOUS_SERVER.to_owned(),
+        server.to_owned(),
+    );
+    settings.insert(keys::OPTION_KEY.to_owned(), key.to_owned());
+    // Updates come from managed Google Play, never from RustDesk's releases.
+    config::OVERWRITE_LOCAL_SETTINGS
+        .write()
+        .unwrap()
+        .insert(keys::OPTION_ENABLE_CHECK_UPDATE.to_owned(), "N".to_owned());
+}
+
 pub fn load_custom_client() {
+    apply_fleetdesk_server();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());

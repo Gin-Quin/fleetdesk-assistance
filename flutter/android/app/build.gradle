@@ -98,8 +98,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId "com.carriez.flutter_hbb"
+        // FleetDesk Assistance: its own app, distinct from the official RustDesk.
+        applicationId "fr.telcomentreprises.fleetdesk.assistance"
         minSdkVersion 22
         targetSdkVersion 36
         versionCode flutterVersionCode.toInteger()
