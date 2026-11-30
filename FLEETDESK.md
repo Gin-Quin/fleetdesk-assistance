@@ -34,12 +34,26 @@ build without the server settings, so no APK can point at the public RustDesk se
 
 ## Server
 
-`fleetdesk/server/docker-compose.yml` runs hbbs and hbbr with Docker. Copy the key
-pair into `fleetdesk/server/data/` first, point the DNS name (no proxy) at the
-machine and open 21115/tcp, 21116/tcp+udp and 21117/tcp.
+Production runs on the `mdm-db` VM (also FleetDesk's PostgreSQL), DNS
+`assistance.telcomentreprises.fr` (Cloudflare, DNS only, no proxy), from RustDesk's
+official packages `rustdesk-server-hbbs` / `rustdesk-server-hbbr` 1.1.16:
+
+- key pair in `/var/lib/rustdesk-server/` (owner `rustdesk`, private key `600`),
+  provisioned before the first start;
+- systemd drop-ins `/etc/systemd/system/rustdesk-hbb{s,r}.service.d/fleetdesk.conf`:
+  `User=rustdesk`, `NoNewPrivileges`, `ProtectSystem=strict`, and
+  `hbbs -k _ -r assistance.telcomentreprises.fr:21117` / `hbbr -k _`
+  (only clients holding our key);
+- ufw: 21115/tcp, 21116/tcp+udp, 21117/tcp. Logs in `/var/log/rustdesk-server/`.
+
+`fleetdesk/server/docker-compose.yml` is the equivalent with Docker, for another
+host: copy the key pair into `fleetdesk/server/data/` (ignored by Git) first.
 
 ## Distribution
 
-The signed APK is published once as a private app on managed Google Play (FleetDesk
-`/clients` → Apps → Play iframe, super admin) and installed by FleetDesk profiles like
-any other app.
+Private app on managed Google Play, published from the Play Console developer
+account « Matthieu Gindre » (package `fr.telcomentreprises.fleetdesk.assistance`),
+restricted to the FleetDesk enterprises `LC03hp4whl` (production) and `LC03ujqsb8`
+(staging). Upload each new signed APK as a production release there; FleetDesk
+profiles install it like any other app. Technicians use the RustDesk desktop client
+with ID server `assistance.telcomentreprises.fr` and the server's public key.
