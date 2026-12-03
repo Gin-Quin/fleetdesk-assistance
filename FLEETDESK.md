@@ -17,6 +17,12 @@ are published under the same licence.
 - Android app ID `fr.telcomentreprises.fleetdesk.assistance`, named
   « FleetDesk Assistance », so it never replaces the official RustDesk app.
 - `.github/workflows/fleetdesk-android.yml` builds one signed APK (arm64 + armv7).
+- Input control is offered as soon as screen sharing is ready without it (once per
+  start of sharing; `showFleetDeskInputAlert` in `flutter/lib/models/server_model.dart`,
+  also used by the « Contrôle de la saisie » toggle), and the accessibility settings open
+  scrolled to « FleetDesk Assistance (contrôle) », highlighted (`highlightInputService` in
+  `common.kt`). The service's own page cannot be opened: its intent requires a system
+  permission.
 
 ## Branches
 

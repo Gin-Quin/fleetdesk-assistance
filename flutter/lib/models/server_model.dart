@@ -342,7 +342,7 @@ class ServerModel with ChangeNotifier {
       if (parent.target != null) {
         /// the result of toggle-on depends on user actions in the settings page.
         /// handle result, see [ServerModel.changeStatue]
-        showInputWarnAlert(parent.target!);
+        showFleetDeskInputAlert(parent.target!);
       }
     }
   }
@@ -475,6 +475,7 @@ class ServerModel with ChangeNotifier {
     debugPrint("changeStatue value $value");
     switch (name) {
       case "media":
+        if (value && !_mediaOk) _offerInputControl();
         _mediaOk = value;
         if (value && !_isStart) {
           startService();
@@ -492,6 +493,17 @@ class ServerModel with ChangeNotifier {
         return;
     }
     notifyListeners();
+  }
+
+  // FleetDesk: offer input control once each time screen sharing becomes ready without it.
+  // The delay lets the input state, which MainService posts right after media, arrive first.
+  void _offerInputControl() {
+    Future.delayed(const Duration(seconds: 1), () {
+      final ffi = parent.target;
+      if (isAndroid && _isStart && _mediaOk && !_inputOk && ffi != null) {
+        showFleetDeskInputAlert(ffi);
+      }
+    });
   }
 
   // force
@@ -921,6 +933,28 @@ showInputWarnAlert(FFI ffi) {
           Text(translate("android_input_permission_tip2")),
         ],
       ),
+      actions: [
+        dialogButton("Cancel", onPressed: close, isOutline: true),
+        dialogButton("Open System Setting", onPressed: submit),
+      ],
+      onSubmit: submit,
+      onCancel: close,
+    );
+  });
+}
+
+// FleetDesk: showInputWarnAlert's text names the upstream service label and the
+// list path; this one names ours, since Settings now highlights it.
+showFleetDeskInputAlert(FFI ffi) {
+  ffi.dialogManager.show((setState, close, context) {
+    submit() {
+      AndroidPermissionManager.startAction(kActionAccessibilitySettings);
+      close();
+    }
+
+    return CustomAlertDialog(
+      title: Text(translate("Input Control")),
+      content: Text(translate("fleetdesk_input_control_tip")),
       actions: [
         dialogButton("Cancel", onPressed: close, isOutline: true),
         dialogButton("Open System Setting", onPressed: submit),

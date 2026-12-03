@@ -102,10 +102,24 @@ fun startAction(context: Context, action: String) {
             if (ACTION_ACCESSIBILITY_SETTINGS != action) {
                 data = Uri.parse("package:" + context.packageName)
             }
+            if (ACTION_ACCESSIBILITY_SETTINGS == action) highlightInputService(context, this)
         })
     } catch (e: Exception) {
         e.printStackTrace()
     }
+}
+
+// FleetDesk: the service's own page (android.settings.ACCESSIBILITY_DETAILS_SETTINGS) is a
+// @SystemApi guarded by the signature|installer permission OPEN_ACCESSIBILITY_DETAILS_SETTINGS,
+// so the list is as close as a third-party app gets. These AOSP Settings extras scroll to and
+// highlight the preference keyed by the service's flattened component name; Settings apps
+// that do not know them ignore them.
+fun highlightInputService(context: Context, intent: Intent) {
+    val key = android.content.ComponentName(context, InputService::class.java).flattenToString()
+    intent.putExtra(":settings:fragment_args_key", key)
+    intent.putExtra(":settings:show_fragment_args", android.os.Bundle().apply {
+        putString(":settings:fragment_args_key", key)
+    })
 }
 
 class AudioReader(val bufSize: Int, private val maxFrames: Int) {
