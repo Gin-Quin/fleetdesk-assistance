@@ -1,18 +1,52 @@
-# FleetDesk Assistance pour Android
+# FleetDesk Assistance pour Android et iPhone
 
-Les deux applications utilisent le même serveur FleetDesk. Elles peuvent cohabiter sur un téléphone.
+Les deux applications utilisent le même serveur FleetDesk. Elles peuvent cohabiter sur un téléphone Android. Sur iPhone, seul le rôle de technicien est disponible.
 
-| Application | Destination | Identifiant Android | Artefact GitHub Actions |
+| Application | Destination | Identifiant | Artefact GitHub Actions |
 | --- | --- | --- | --- |
 | FleetDesk Assistance | Téléphones des clients | `fr.telcomentreprises.fleetdesk.assistance` | `fleetdesk-assistance-apk` |
-| FleetDesk Assistance Control | Smartphones des techniciens | `fr.telcomentreprises.fleetdesk.assistance.control` | `fleetdesk-assistance-control-apk` |
+| FleetDesk Assistance Control | Android des techniciens | `fr.telcomentreprises.fleetdesk.assistance.control` | `fleetdesk-assistance-control-apk` |
+| FleetDesk Assistance Control | iPhone des techniciens (iOS 15 ou ultérieur) | `fr.telcomentreprises.fleetdesk.assistance.control` | `fleetdesk-assistance-control-ios-unsigned` |
 
-## Installer
+## Installer sur Android
 
 1. Dans GitHub Actions, lancer **FleetDesk Assistance Android** sur la branche à tester. Télécharger les deux artefacts du même run et les décompresser.
 2. **Profil client** — conserver la fiche privée FleetDesk Assistance existante dans Managed Google Play. Une fois la mise à jour privée approuvée et publiée, le profil qui demande déjà l’application installe cette version selon sa politique de mise à jour. Pour un nouveau profil, ajouter FleetDesk Assistance dans les applications du profil et enregistrer. Compiler un APK seul ne change pas la version servie par Play.
 3. **Technicien** — transférer uniquement l’APK Control sur le smartphone interne et l’ouvrir avec l’installateur Android, si la politique de l’appareil le permet. Pour un appareil de test relié en USB, utiliser `adb install -r chemin/vers/control.apk`. Ne pas affecter Control aux profils clients. L’application ne vérifie pas le rôle de la console MDM. Réserver la distribution aux techniciens habilités.
 4. **Essai avant publication** — installer l’APK Assistance sur un téléphone de test autorisé. Une mise à jour directe exige la même signature que la version installée. Une installation manuelle peut restreindre l’accès au service d’accessibilité selon la version Android et la politique de l’appareil. Privilégier la distribution gérée pour le contrôle.
+
+## Préparer Control pour iPhone
+
+Dans GitHub Actions, **FleetDesk Assistance Control iOS** compile l’application pour iPhone et produit une archive Xcode non signée. Le workflow ne publie rien. Le fichier `.xcarchive.zip` est destiné à la personne chargée de la signature. Il ne s’installe pas directement sur un iPhone.
+
+Pour un essai sur appareil, ouvrir `flutter/ios/Runner.xcworkspace` sur un Mac après la compilation locale, sélectionner l’équipe Apple dans **Runner → Signing & Capabilities** et lancer le projet sur un iPhone de test autorisé. Pour distribuer la version à des techniciens via TestFlight, signer et exporter une archive avec l’équipe Apple propriétaire de l’identifiant. Réserver la distribution aux techniciens habilités. Control ne vérifie pas le rôle de la console MDM.
+
+### Compilation locale sur Mac Apple Silicon
+
+Utiliser Xcode avec le SDK iOS, CocoaPods, Rust, Flutter 3.24.5 et le commit de vcpkg indiqué dans `.github/workflows/fleetdesk-ios.yml`. Installer `nasm` et `yasm`. Initialiser les sous-modules et extraire à la racine l’artefact `bridge-artifact` de la même révision. La version Flutter de ce dépôt nécessite le correctif `.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff` appliqué une fois au SDK Flutter.
+
+Définir `VCPKG_ROOT` vers le répertoire de vcpkg et exporter les deux variables du dépôt `FLEETDESK_RENDEZVOUS_SERVER` et `FLEETDESK_RS_PUB_KEY`. La compilation iOS refuse une configuration absente ou vide. Depuis la racine du dépôt, pour un iPhone physique, exécuter les commandes suivantes.
+
+```sh
+rustup target add aarch64-apple-ios
+export IPHONEOS_DEPLOYMENT_TARGET=15.0
+"$VCPKG_ROOT/vcpkg" install --triplet arm64-ios --x-install-root="$VCPKG_ROOT/installed"
+cargo build --locked --features flutter,hwcodec --release --target aarch64-apple-ios --lib
+cd flutter
+flutter test test/assistance_test.dart
+flutter build ipa --release --no-codesign
+```
+
+Pour le simulateur iPhone sur Apple Silicon, installer un runtime iOS dans Xcode, puis lancer depuis la racine du dépôt les commandes ci-dessous. Le script utilise le décodage logiciel et conserve les bibliothèques du simulateur dans un répertoire distinct. Il ne faut pas utiliser ces bibliothèques pour une archive destinée à un appareil physique.
+
+```sh
+rustup target add aarch64-apple-ios-sim
+fleetdesk/ios/build-simulator.sh
+open -a Simulator
+xcrun simctl bootstatus booted
+xcrun simctl install booted flutter/build/ios/iphonesimulator/Runner.app
+xcrun simctl launch booted fr.telcomentreprises.fleetdesk.assistance.control
+```
 
 ## Accompagner une personne
 
@@ -23,6 +57,8 @@ Les deux applications utilisent le même serveur FleetDesk. Elles peuvent cohabi
 5. Pour terminer, toucher **Arrêter la session** depuis Assistance. La notification ramène à cette commande. La fermeture de la connexion par le technicien met aussi fin à la session. La capture doit être autorisée de nouveau à la prochaine utilisation.
 
 ## Vérifier sur deux appareils
+
+Pour valider iOS, utiliser un iPhone comme poste du technicien et un téléphone Android de test comme appareil assisté. Vérifier que l’iPhone affiche directement « ID du téléphone » et son ID technicien. Toucher le fond de l’écran doit fermer le pavé numérique sans lancer de connexion. Comparer les ID avant d’accepter la session.
 
 - Refuser la capture, vérifier que le démarrage reste impossible, puis réessayer.
 - Après accord, laisser le téléphone immobile. Control doit afficher l’écran de session sans attendre le prochain geste. Quitter ensuite côté client pendant que le clavier de Control est ouvert et vérifier que le message de fin reste accessible.
