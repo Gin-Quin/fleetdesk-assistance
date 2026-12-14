@@ -19,7 +19,7 @@ Les deux applications utilisent le même serveur FleetDesk. Elles peuvent cohabi
 1. La personne choisit **Je veux partager mon écran** pour une observation, ou **Je veux donner le contrôle à distance** pour autoriser les gestes et la saisie.
 2. Elle touche les lignes à autoriser. Les notifications permettent de retrouver la session. Pour le contrôle uniquement, elle active **FleetDesk Assistance (contrôle)** dans les services d’accessibilité. Android peut ouvrir la liste des services plutôt que la fiche précise. Elle valide la capture pour cette session et revient dans Assistance.
 3. Lorsque les lignes sont vertes, elle touche le bouton principal. Elle donne au technicien l’ID affiché. La capture n’est pas envoyée au technicien avant l’acceptation.
-4. Dans **FleetDesk Assistance Control**, le technicien lit son propre ID à la personne, saisit l’ID du téléphone et touche **Se connecter**. La personne compare l’ID du technicien et accepte ou refuse. L’ID seul ne donne aucun accès. Refuser toute demande inattendue.
+4. Dans **FleetDesk Assistance Control**, le technicien saisit l’ID du téléphone et touche **Se connecter**. Son propre ID reste affiché pendant l’attente. La personne compare cet ID avec celui que lui communique le technicien et accepte ou refuse. Aucun mot de passe n’est à échanger. Refuser toute demande inattendue.
 5. Pour terminer, toucher **Arrêter la session** depuis Assistance. La notification ramène à cette commande. La fermeture de la connexion par le technicien met aussi fin à la session. La capture doit être autorisée de nouveau à la prochaine utilisation.
 
 ## Vérifier sur deux appareils
@@ -29,6 +29,20 @@ Les deux applications utilisent le même serveur FleetDesk. Elles peuvent cohabi
 - Arrêter la session depuis Android et vérifier la déconnexion des deux côtés.
 - Garder l’accessibilité active et démarrer un partage simple. Refuser une première demande, en accepter une seconde. Vérifier que les touches du technicien ne changent rien et que les actions locales sont visibles.
 - Quitter depuis Control. Vérifier l’arrêt de la capture et la disparition de la notification. Répéter sur deux réseaux distincts.
+
+## Fichiers existants à vérifier en cas de régression
+
+| Fichiers | Comportement modifié et raison |
+| --- | --- |
+| `.github/workflows/fleetdesk-android.yml`, `flutter/android/app/build.gradle` | Compiler et signer les deux applications sous des identifiants distincts, préserver la mise à jour des téléphones clients et vérifier les services de chaque APK. |
+| `flutter/android/app/src/main/AndroidManifest.xml`, `res/values/strings.xml` | Séparer les services du client, retirer les accès inutiles et le démarrage automatique, afficher le nom et l’icône du bon produit dans Android. |
+| `MainActivity.kt` | Relier la demande de capture à l’écran des autorisations, démarrer uniquement sur action explicite et libérer la liaison à la fin de chaque session. |
+| `MainService.kt`, `InputService.kt` | Limiter les gestes et le clavier au contrôle autorisé, même avec l’accessibilité déjà active. Maintenir une notification identifiable et arrêter le partage dès le retrait de l’accord. |
+| `ffi.kt`, `src/flutter_ffi.rs`, `src/common.rs` | Arrêter le service depuis Android même sans écran Flutter, imposer l’accord local et désactiver les fonctions hors assistance, y compris après mise à jour. |
+| `flutter/lib/main.dart`, `models/native_model.dart` | Charger le bon accueil Android, éviter les gestes dupliqués côté Control et afficher les messages en français en conservant la configuration qui contient l’ID du téléphone. |
+| `flutter/lib/models/server_model.dart` | Remplacer les anciennes fenêtres de connexion par une seule demande dans l’écran de session et arrêter le partage quand le technicien quitte. |
+| `flutter/lib/common.dart`, `mobile/pages/remote_page.dart` | Montrer l’ID à comparer pendant l’attente et limiter les commandes distantes à celles du mode choisi sur Android. |
+| `FLEETDESK.md` | Distinguer la distribution privée du client et l’installation interne de Control. |
 
 ## Code et distribution
 

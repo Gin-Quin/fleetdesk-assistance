@@ -8,9 +8,10 @@ import '../../consts.dart';
 import '../../models/platform_model.dart';
 import 'assistance_ui.dart';
 
-const _controller = appFlavor == 'control';
-const assistanceTitle =
-    _controller ? 'FleetDesk Assistance Control' : 'FleetDesk Assistance';
+const isAssistanceControl = appFlavor == 'control';
+const assistanceTitle = isAssistanceControl
+    ? 'FleetDesk Assistance Control'
+    : 'FleetDesk Assistance';
 
 class AssistanceHome extends StatefulWidget {
   const AssistanceHome({super.key});
@@ -32,7 +33,7 @@ class _AssistanceHomeState extends State<AssistanceHome>
   @override
   void initState() {
     super.initState();
-    if (_controller) {
+    if (isAssistanceControl) {
       bind.mainGetMyId().then((value) {
         if (mounted) setState(() => technician = value);
       });
@@ -166,12 +167,13 @@ class _AssistanceHomeState extends State<AssistanceHome>
 
   @override
   Widget build(BuildContext context) {
-    if (_controller) {
+    if (isAssistanceControl) {
       return AssistanceFrame(
           title: assistanceTitle,
           child: ControlForm(
             technician: technician,
-            connect: (id) => connect(context, id),
+            connect: (id) =>
+                connect(context, id, loginMethod: 'request-approval'),
           ));
     }
     final choice = mode;

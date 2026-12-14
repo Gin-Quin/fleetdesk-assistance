@@ -526,10 +526,11 @@ class _AppState extends State<App> with WidgetsBindingObserver {
             // FirebaseAnalyticsObserver(analytics: analytics),
             BotToastNavigatorObserver(),
           ],
+          // Replaying accessibility touches on Control turns a single tap into two fingers.
           builder: isAndroid
-              ? (context, child) => AccessibilityListener(
-                    child: child ?? Container(),
-                  )
+              ? (context, child) => isAssistanceControl
+                  ? child!
+                  : AccessibilityListener(child: child)
               : (context, child) {
                   child = _keepScaleBuilder(context, child);
                   child = botToastBuilder(context, child);

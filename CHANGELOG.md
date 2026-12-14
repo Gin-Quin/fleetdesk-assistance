@@ -6,3 +6,6 @@
 - Les compilations Android sans variante conservent leurs noms d’APK. Le guide décrit l’installation de chaque application et les essais sur deux téléphones.
 - Les APK écartent les autorisations de caméra et de microphone ajoutées par les dépendances partagées.
 - Le démarrage et le statut des accès sont explicites, y compris sur petit écran avec le texte agrandi. Les messages du moteur reprennent le nom de l’application sans changer l’ID existant.
+- Control affiche l’ID du technicien pendant l’attente de l’accord, sans demander de mot de passe. Les messages d’attente et de fin sont en français.
+- Un appui dans Control produit un seul geste distant et le clavier laisse le champ de saisie du téléphone visible.
+- La notification ramène à la session et la liaison au service Android est libérée après chaque arrêt.

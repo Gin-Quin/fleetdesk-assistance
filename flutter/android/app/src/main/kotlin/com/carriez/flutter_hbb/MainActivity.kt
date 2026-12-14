@@ -84,7 +84,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         if (MainService.isReady) {
             Intent(activity, MainService::class.java).also {
-                bindService(it, serviceConnection, Context.BIND_AUTO_CREATE)
+                bindService(it, serviceConnection, 0)
             }
         }
         flutterMethodChannel = MethodChannel(
@@ -275,6 +275,7 @@ class MainActivity : FlutterActivity() {
         override fun onServiceDisconnected(name: ComponentName?) {
             Log.d(logTag, "onServiceDisconnected")
             mainService = null
+            unbindService(this)
         }
     }
 

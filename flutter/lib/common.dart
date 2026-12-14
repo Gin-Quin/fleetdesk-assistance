@@ -30,6 +30,7 @@ import 'package:window_size/window_size.dart' as window_size;
 
 import '../consts.dart';
 import 'common/widgets/overlay.dart';
+import 'mobile/pages/assistance_ui.dart' show assistanceDialog;
 import 'mobile/pages/file_manager_page.dart';
 import 'mobile/pages/remote_page.dart';
 import 'mobile/pages/view_camera_page.dart';
@@ -1351,6 +1352,11 @@ Widget msgboxIcon(String type) {
 
 // title should be null
 Widget msgboxContent(String type, String title, String text) {
+  if (isAndroid && appFlavor == 'control') {
+    final content = assistanceDialog(type, text, bind.mainGetMyId);
+    if (content != null) return content;
+  }
+
   String translateText(String text) {
     if (text.indexOf('Failed') == 0 && text.indexOf(': ') > 0) {
       List<String> words = text.split(': ');

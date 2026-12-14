@@ -48,7 +48,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 const val DEFAULT_NOTIFY_TITLE = "FleetDesk Assistance"
-const val DEFAULT_NOTIFY_TEXT = "Assistance en cours · Touchez pour arrêter"
+const val DEFAULT_NOTIFY_TEXT = "Touchez pour revenir à la session"
 const val DEFAULT_NOTIFY_ID = 1
 const val NOTIFY_ID_OFFSET = 100
 

@@ -148,7 +148,7 @@ class ModePicker extends StatelessWidget {
             () => choose(AssistanceMode.view),
             choice: true),
         const SizedBox(height: 16),
-        _Action('Je veux donner le contrôle à distance',
+        _Action('Je veux donner le contrôle à\u00a0distance',
             Icons.touch_app_outlined, () => choose(AssistanceMode.control),
             color: _ink, choice: true),
       ]);
@@ -332,6 +332,36 @@ class SessionPanel extends StatelessWidget {
           _Action('Arrêter la session', Icons.stop_circle_outlined, stop,
               color: _red),
       ]);
+}
+
+Widget? assistanceDialog(
+    String type, String text, Future<String> Function() technicianId) {
+  if (text == 'Closed manually by the peer') {
+    return const Text(
+        'La personne a refusé la demande ou a mis fin à la session.',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 17));
+  }
+  if (type != 'wait-remote-accept-nook') return null;
+  return FutureBuilder<String>(
+    future: technicianId(),
+    builder: (_, id) => Column(mainAxisSize: MainAxisSize.min, children: [
+      const Text('En attente d’accord',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20)),
+      if (id.data?.isNotEmpty == true) ...[
+        const SizedBox(height: 16),
+        const Text(
+            'Communiquez votre ID à la personne pour qu’elle vérifie la demande.',
+            textAlign: TextAlign.center),
+        const SizedBox(height: 12),
+        FittedBox(
+            child: Text(formatID(id.data!),
+                style: const TextStyle(
+                    fontWeight: FontWeight.w700, fontSize: 24))),
+      ],
+    ]),
+  );
 }
 
 class ControlForm extends StatefulWidget {

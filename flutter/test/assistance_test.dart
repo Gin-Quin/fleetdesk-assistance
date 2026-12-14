@@ -15,7 +15,7 @@ void main() {
     expect(find.byType(TextField), findsNothing);
     await tester.tap(find.text('Je veux partager mon écran'));
     expect(selected, AssistanceMode.view);
-    await tester.tap(find.text('Je veux donner le contrôle à distance'));
+    await tester.tap(find.text('Je veux donner le contrôle à\u00a0distance'));
     expect(selected, AssistanceMode.control);
   });
 
@@ -93,10 +93,24 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Se connecter'));
     expect(target, isNull);
+    await tester.enterText(find.byType(TextField), '1000000000');
+    await tester.pump();
+    await tester.tap(find.text('Se connecter'));
+    expect(target, isNull);
     await tester.enterText(find.byType(TextField), '1 234 567 890');
     await tester.pump();
     await tester.tap(find.text('Se connecter'));
     expect(target, '1234567890');
+  });
+
+  testWidgets('Control shows the technician ID while waiting for approval',
+      (tester) async {
+    await tester.pumpWidget(screen(assistanceDialog(
+        'wait-remote-accept-nook', '', () async => '1234567890')!));
+    await tester.pumpAndSettle();
+    expect(find.text('En attente d’accord'), findsOneWidget);
+    expect(find.text('1 234 567 890'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('Permissions remain reachable on a compact phone with large text',

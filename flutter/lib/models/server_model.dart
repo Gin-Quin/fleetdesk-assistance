@@ -700,8 +700,10 @@ class ServerModel with ChangeNotifier {
       final index = _clients.indexOf(client);
       tabController.remove(index);
       _clients.remove(client);
-      notifyListeners();
-      if (isAndroid) androidUpdatekeepScreenOn();
+      if (isAndroid) {
+        notifyListeners();
+        androidUpdatekeepScreenOn();
+      }
     }
   }
 

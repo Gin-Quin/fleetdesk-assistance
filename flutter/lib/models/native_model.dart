@@ -105,7 +105,8 @@ class PlatformFFI {
   }
 
   String translate(String name, String locale) {
-    final text = _ffiBind.translate(name: name, locale: locale);
+    final text =
+        _ffiBind.translate(name: name, locale: isAndroid ? 'fr' : locale);
     // Keep the native app name stable: it also selects the existing phone ID's config file.
     if (!isAndroid || !text.contains('RustDesk')) return text;
     return text.replaceAll('RustDesk', appFlavor == 'control'
