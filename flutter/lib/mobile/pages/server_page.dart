@@ -306,6 +306,13 @@ class ScamWarningDialogState extends State<ScamWarningDialog> {
   @override
   Widget build(BuildContext context) {
     final isButtonLocked = _countdown > 0;
+    final actionStyle = ElevatedButton.styleFrom(
+      foregroundColor: Colors.white,
+      backgroundColor: const Color(0xff174fce),
+      disabledForegroundColor: Colors.white,
+      disabledBackgroundColor: const Color(0xff485c77),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    );
 
     return AlertDialog(
       content: ClipRRect(
@@ -390,8 +397,10 @@ class ScamWarningDialogState extends State<ScamWarningDialog> {
                     ),
                   ],
                 ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                OverflowBar(
+                  alignment: MainAxisAlignment.end,
+                  overflowAlignment: OverflowBarAlignment.end,
+                  spacing: 12,
                   children: [
                     Container(
                       constraints: BoxConstraints(maxWidth: 150),
@@ -406,9 +415,7 @@ class ScamWarningDialogState extends State<ScamWarningDialog> {
                                       key: "show-scam-warning", value: "N");
                                 }
                               },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blueAccent,
-                        ),
+                        style: actionStyle,
                         child: Text(
                           isButtonLocked
                               ? "${translate("I Agree")} (${_countdown}s)"
@@ -422,16 +429,13 @@ class ScamWarningDialogState extends State<ScamWarningDialog> {
                         ),
                       ),
                     ),
-                    SizedBox(width: 15),
                     Container(
                       constraints: BoxConstraints(maxWidth: 150),
                       child: ElevatedButton(
                         onPressed: () {
                           Navigator.of(context).pop();
                         },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blueAccent,
-                        ),
+                        style: actionStyle,
                         child: Text(
                           translate("Decline"),
                           style: TextStyle(

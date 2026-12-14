@@ -320,9 +320,9 @@ class SessionPanel extends StatelessWidget {
                 style: _body, textAlign: TextAlign.center),
             const SizedBox(height: 18),
             _Action('Accepter', Icons.check_rounded, () => respond(true)),
-            TextButton(
-                onPressed: () => respond(false),
-                child: const Text('Refuser', style: TextStyle(color: _red))),
+            const SizedBox(height: 12),
+            _Action('Refuser', Icons.close_rounded, () => respond(false),
+                color: _red),
           ],
         ],
         const SizedBox(height: 28),

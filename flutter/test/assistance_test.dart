@@ -72,6 +72,11 @@ void main() {
     await tester.pumpWidget(panel(technician: '1999000000'));
     expect(find.text('1 999 000 000'), findsOneWidget);
     expect(response, isNull);
+    for (final label in ['Accepter', 'Refuser']) {
+      final text = tester.widget<RichText>(find.descendant(
+          of: find.text(label), matching: find.byType(RichText)));
+      expect(text.text.style?.color, Colors.white, reason: label);
+    }
     await tester.ensureVisible(find.text('Refuser'));
     await tester.tap(find.text('Refuser'));
     expect(response, isFalse);

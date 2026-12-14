@@ -11,3 +11,4 @@
 - La notification ramène à la session et la liaison au service Android est libérée après chaque arrêt.
 - Le clavier de Control se ferme quand la session s’arrête pendant une saisie, pour laisser le message de fin accessible.
 - Le démarrage de l’encodeur ne fait plus expirer la première image d’un écran Android immobile.
+- Les boutons pour accepter ou refuser une demande utilisent du texte blanc sur fond contrasté, y compris dans l’ancien avertissement Android.

@@ -44,6 +44,7 @@ Les deux applications utilisent le même serveur FleetDesk. Elles peuvent cohabi
 | `flutter/lib/main.dart`, `models/native_model.dart` | Charger le bon accueil Android, éviter les gestes dupliqués côté Control et afficher les messages en français en conservant la configuration qui contient l’ID du téléphone. |
 | `flutter/lib/models/server_model.dart` | Remplacer les anciennes fenêtres de connexion par une seule demande dans l’écran de session et arrêter le partage quand le technicien quitte. |
 | `flutter/lib/common.dart`, `mobile/pages/remote_page.dart` | Montrer l’ID à comparer pendant l’attente et limiter les commandes distantes à celles du mode choisi sur Android. |
+| `flutter/lib/mobile/pages/server_page.dart` | Rendre les boutons de l’ancien avertissement Android lisibles en blanc, y compris pendant le compte à rebours. La nouvelle demande d’assistance conserve sa propre confirmation. |
 | `FLEETDESK.md` | Distinguer la distribution privée du client et l’installation interne de Control. |
 
 ## Code et distribution
