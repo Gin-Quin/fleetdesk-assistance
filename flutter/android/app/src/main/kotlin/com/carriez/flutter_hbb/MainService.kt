@@ -270,8 +270,8 @@ class MainService : Service() {
     }
 
     override fun onDestroy() {
+        serviceLooper?.quitSafely()
         checkMediaPermission()
-        stopService(Intent(this, FloatingWindowService::class.java))
         super.onDestroy()
     }
 
@@ -678,7 +678,6 @@ class MainService : Service() {
         microphoneForegroundService = false
         checkMediaPermission()
         stopForeground(true)
-        stopService(Intent(this, FloatingWindowService::class.java))
         stopSelf()
     }
 
@@ -802,12 +801,12 @@ class MainService : Service() {
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         notificationChannel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channelId = ASSISTANCE_CHANNEL
-            val channelName = "FleetDesk Assistance"
+            val channelName = DEFAULT_NOTIFY_TITLE
             val channel = NotificationChannel(
                 channelId,
                 channelName, NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Demandes et sessions d’assistance"
+                description = CHANNEL_DESCRIPTION
             }
             channel.lightColor = Color.BLUE
             channel.lockscreenVisibility = Notification.VISIBILITY_PRIVATE

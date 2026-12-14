@@ -14,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
+const val CHANNEL_DESCRIPTION = "Demandes et sessions d’assistance"
 const val EXTRA_CONTROL = "fleetdesk.control"
 const val ASSISTANCE_CHANNEL = "RustDesk" // Keep the installed channel's notification preferences on upgrade.
 
@@ -21,6 +22,18 @@ class AssistancePermissions(private val activity: Activity) {
     // A grant belongs to this activity and can be consumed only once.
     private var grant: Intent? = null
     private var pending: MethodChannel.Result? = null
+
+    // Rename the channel before the first visit to settings, even if it is blocked.
+    private fun renameLegacyChannel() {
+        if (Build.VERSION.SDK_INT < 26) return
+        val manager = activity.getSystemService(NotificationManager::class.java)
+        val channel = manager.getNotificationChannel(ASSISTANCE_CHANNEL) ?: return
+        if (channel.name != DEFAULT_NOTIFY_TITLE) {
+            channel.name = DEFAULT_NOTIFY_TITLE
+            channel.description = CHANNEL_DESCRIPTION
+            manager.createNotificationChannel(channel)
+        }
+    }
 
     private fun channelBlocked(): Boolean {
         if (Build.VERSION.SDK_INT < 26) return false
@@ -32,6 +45,7 @@ class AssistancePermissions(private val activity: Activity) {
         NotificationManagerCompat.from(activity).areNotificationsEnabled() && !channelBlocked()
 
     private fun openNotifications() {
+        renameLegacyChannel()
         val intent = if (Build.VERSION.SDK_INT >= 26) {
             if (channelBlocked() && NotificationManagerCompat.from(activity).areNotificationsEnabled()) {
                 Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)

@@ -4,13 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   Widget screen(Widget child) => MaterialApp(
-    home: AssistanceFrame(title: 'FleetDesk Assistance', child: child),
-  );
+        home: AssistanceFrame(title: 'FleetDesk Assistance', child: child),
+      );
 
   testWidgets('Client opens with just the two modes', (tester) async {
     AssistanceMode? selected;
-    await tester.pumpWidget(screen(ModePicker(choose: (value) => selected = value)));
-    expect(find.byType(FilledButton), findsNWidgets(2));
+    await tester
+        .pumpWidget(screen(ModePicker(choose: (value) => selected = value)));
+    expect(find.bySubtype<FilledButton>(), findsNWidgets(2));
     expect(find.byType(TextField), findsNothing);
     await tester.tap(find.text('Je veux partager mon écran'));
     expect(selected, AssistanceMode.view);
@@ -18,40 +19,53 @@ void main() {
     expect(selected, AssistanceMode.control);
   });
 
-  testWidgets('Only control requires accessibility. Capture is needed each time', (tester) async {
+  testWidgets(
+      'Only control requires accessibility. Capture is needed each time',
+      (tester) async {
     Access? requested;
     var starts = 0;
-    Widget permissions(AssistanceMode mode, Set<Access> granted) => screen(PermissionList(
-      mode: mode, granted: granted,
-      request: (value) => requested = value, start: () => starts++,
-    ));
+    Widget permissions(AssistanceMode mode, Set<Access> granted) =>
+        screen(PermissionList(
+          mode: mode,
+          granted: granted,
+          request: (value) => requested = value,
+          start: () => starts++,
+        ));
     const basic = {Access.notifications, Access.capture};
-    await tester.pumpWidget(permissions(AssistanceMode.view, {Access.notifications, Access.input}));
+    await tester.pumpWidget(
+        permissions(AssistanceMode.view, {Access.notifications, Access.input}));
     expect(find.text('Accessibilité'), findsNothing);
-    expect(find.byType(FilledButton), findsNothing);
+    expect(find.bySubtype<FilledButton>(), findsNothing);
     await tester.tap(find.text('Capture d’écran'));
     expect(requested, Access.capture);
     await tester.pumpWidget(permissions(AssistanceMode.view, basic));
     await tester.tap(find.text('Partager mon écran'));
     expect(starts, 1);
     await tester.pumpWidget(permissions(AssistanceMode.control, basic));
-    expect(find.byType(FilledButton), findsNothing);
+    expect(find.bySubtype<FilledButton>(), findsNothing);
     await tester.tap(find.text('Accessibilité'));
     expect(requested, Access.input);
-    await tester.pumpWidget(permissions(AssistanceMode.control, {...basic, Access.input}));
+    await tester.pumpWidget(
+        permissions(AssistanceMode.control, {...basic, Access.input}));
     expect(find.text('Autorisé'), findsNWidgets(3));
     await tester.ensureVisible(find.text('Donner le contrôle à distance'));
     await tester.tap(find.text('Donner le contrôle à distance'));
     expect(starts, 2);
   });
 
-  testWidgets('Session identifies the phone, then asks before granting control', (tester) async {
+  testWidgets('Session identifies the phone, then asks before granting control',
+      (tester) async {
     bool? response;
     var stopped = false;
-    Widget panel({String? technician, bool connected = false}) => screen(SessionPanel(
-      phoneId: '1234567890', mode: AssistanceMode.control, technician: technician,
-      connected: connected, respond: (value) => response = value, stop: () => stopped = true,
-    ));
+    Widget panel({String? technician, bool connected = false}) =>
+        screen(SessionPanel(
+          phoneId: '1234567890',
+          mode: AssistanceMode.control,
+          technician: technician,
+          connected: connected,
+          respond: (value) => response = value,
+          stop: () => stopped = true,
+        ));
     await tester.pumpWidget(panel());
     expect(find.text('1 234 567 890'), findsOneWidget);
     expect(find.text('Accepter'), findsNothing);
@@ -70,9 +84,11 @@ void main() {
     expect(stopped, isTrue);
   });
 
-  testWidgets('Control submits a phone ID without grouping spaces', (tester) async {
+  testWidgets('Control submits a phone ID without grouping spaces',
+      (tester) async {
     String? target;
-    await tester.pumpWidget(screen(ControlForm(technician: '1000000000', connect: (value) => target = value)));
+    await tester.pumpWidget(screen(ControlForm(
+        technician: '1000000000', connect: (value) => target = value)));
     await tester.enterText(find.byType(TextField), '123');
     await tester.pump();
     await tester.tap(find.text('Se connecter'));

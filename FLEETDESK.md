@@ -1,28 +1,40 @@
-# FleetDesk Assistance
+# FleetDesk Assistance pour Android
 
-Fork of [RustDesk](https://github.com/rustdesk/rustdesk) used by the FleetDesk MDM
-(TELCOM Entreprises) for attended remote support on company Android phones: the
-person holding the phone starts screen sharing, and a technician views or controls
-the screen.
+Les deux applications utilisent le même serveur FleetDesk. Elles peuvent cohabiter sur un téléphone.
 
-RustDesk is licensed under the AGPL-3.0 (see `LICENCE`); this fork and its changes
-are published under the same licence.
+| Application | Destination | Identifiant Android | Artefact GitHub Actions |
+| --- | --- | --- | --- |
+| FleetDesk Assistance | Téléphones des clients | `fr.telcomentreprises.fleetdesk.assistance` | `fleetdesk-assistance-apk` |
+| FleetDesk Assistance Control | Smartphones des techniciens | `fr.telcomentreprises.fleetdesk.assistance.control` | `fleetdesk-assistance-control-apk` |
 
-## Changes from RustDesk
+## Installer
 
-- The app is bound to our self-hosted server: `FLEETDESK_RENDEZVOUS_SERVER` and
-  `FLEETDESK_RS_PUB_KEY` are compiled in (`apply_fleetdesk_server` in
-  `src/common.rs`) and cannot be changed in the app. RustDesk update checks are off:
-  updates come from managed Google Play.
-- Android app ID `fr.telcomentreprises.fleetdesk.assistance`, named
-  « FleetDesk Assistance », so it never replaces the official RustDesk app.
-- `.github/workflows/fleetdesk-android.yml` builds one signed APK (arm64 + armv7).
-- Input control is offered as soon as screen sharing is ready without it (once per
-  start of sharing; `showFleetDeskInputAlert` in `flutter/lib/models/server_model.dart`,
-  also used by the « Contrôle de la saisie » toggle), and the accessibility settings open
-  scrolled to « FleetDesk Assistance (contrôle) », highlighted (`highlightInputService` in
-  `common.kt`). The service's own page cannot be opened: its intent requires a system
-  permission.
+1. Dans GitHub Actions, lancer **FleetDesk Assistance Android** sur la branche à tester. Télécharger les deux artefacts du même run et les décompresser.
+2. **Profil client** — conserver la fiche privée FleetDesk Assistance existante dans Managed Google Play. Une fois la mise à jour privée approuvée et publiée, le profil qui demande déjà l’application installe cette version selon sa politique de mise à jour. Pour un nouveau profil, ajouter FleetDesk Assistance dans les applications du profil et enregistrer. Compiler un APK seul ne change pas la version servie par Play.
+3. **Technicien** — transférer uniquement l’APK Control sur le smartphone interne et l’ouvrir avec l’installateur Android, si la politique de l’appareil le permet. Pour un appareil de test relié en USB, utiliser `adb install -r chemin/vers/control.apk`. Ne pas affecter Control aux profils clients. L’application ne vérifie pas le rôle de la console MDM. Réserver la distribution aux techniciens habilités.
+4. **Essai avant publication** — installer l’APK Assistance sur un téléphone de test autorisé. Une mise à jour directe exige la même signature que la version installée. Une installation manuelle peut restreindre l’accès au service d’accessibilité selon la version Android et la politique de l’appareil. Privilégier la distribution gérée pour le contrôle.
+
+## Accompagner une personne
+
+1. La personne choisit **Je veux partager mon écran** pour une observation, ou **Je veux donner le contrôle à distance** pour autoriser les gestes et la saisie.
+2. Elle touche les lignes à autoriser. Les notifications permettent de retrouver la session. Pour le contrôle uniquement, elle active **FleetDesk Assistance (contrôle)** dans les services d’accessibilité. Android peut ouvrir la liste des services plutôt que la fiche précise. Elle valide la capture pour cette session et revient dans Assistance.
+3. Lorsque les lignes sont vertes, elle touche le bouton principal. Elle donne au technicien l’ID affiché. La capture n’est pas envoyée au technicien avant l’acceptation.
+4. Dans **FleetDesk Assistance Control**, le technicien lit son propre ID à la personne, saisit l’ID du téléphone et touche **Se connecter**. La personne compare l’ID du technicien et accepte ou refuse. L’ID seul ne donne aucun accès. Refuser toute demande inattendue.
+5. Pour terminer, toucher **Arrêter la session** depuis Assistance. La notification ramène à cette commande. La fermeture de la connexion par le technicien met aussi fin à la session. La capture doit être autorisée de nouveau à la prochaine utilisation.
+
+## Vérifier sur deux appareils
+
+- Refuser la capture, vérifier que le démarrage reste impossible, puis réessayer.
+- Activer l’accessibilité, ouvrir une session de contrôle et vérifier une saisie dans la calculatrice.
+- Arrêter la session depuis Android et vérifier la déconnexion des deux côtés.
+- Garder l’accessibilité active et démarrer un partage simple. Refuser une première demande, en accepter une seconde. Vérifier que les touches du technicien ne changent rien et que les actions locales sont visibles.
+- Quitter depuis Control. Vérifier l’arrêt de la capture et la disparition de la notification. Répéter sur deux réseaux distincts.
+
+## Code et distribution
+
+Ce dépôt dérive de [RustDesk](https://github.com/rustdesk/rustdesk) sous AGPL-3.0 (voir `LICENCE`). Conserver les avis et mettre le code source correspondant à disposition avec les APK.
+
+Le workflow définit `ORG_GRADLE_PROJECT_fleetdeskVariants=true` pour activer les variantes Flutter `assistance` et `control` pour arm64 et armv7. En local, définir la même variable avant de passer `--flavor assistance` ou `--flavor control` à Flutter. Sans cette variable, la compilation standard conserve les noms de fichiers historiques et produit le client. Le manifeste de la variante client est le seul à déclarer les services de partage et de contrôle. Le tag `fleetdesk-v*` ne publie que l’APK client dans GitHub Releases. Le workflow ne publie rien sur Play.
 
 ## Branches
 
@@ -55,11 +67,6 @@ official packages `rustdesk-server-hbbs` / `rustdesk-server-hbbr` 1.1.16:
 `fleetdesk/server/docker-compose.yml` is the equivalent with Docker, for another
 host: copy the key pair into `fleetdesk/server/data/` (ignored by Git) first.
 
-## Distribution
+## Managed Google Play
 
-Private app on managed Google Play, published from the Play Console developer
-account « Matthieu Gindre » (package `fr.telcomentreprises.fleetdesk.assistance`),
-restricted to the FleetDesk enterprises `LC03hp4whl` (production) and `LC03ujqsb8`
-(staging). Upload each new signed APK as a production release there; FleetDesk
-profiles install it like any other app. Technicians use the RustDesk desktop client
-with ID server `assistance.telcomentreprises.fr` and the server's public key.
+La fiche privée FleetDesk Assistance est gérée depuis le compte développeur « Matthieu Gindre ». Elle est destinée aux entreprises FleetDesk `LC03hp4whl` (production) et `LC03ujqsb8` (staging).

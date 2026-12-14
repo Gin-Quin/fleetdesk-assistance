@@ -9,7 +9,8 @@ import '../../models/platform_model.dart';
 import 'assistance_ui.dart';
 
 const _controller = appFlavor == 'control';
-const assistanceTitle = _controller ? 'FleetDesk Assistance Control' : 'FleetDesk Assistance';
+const assistanceTitle =
+    _controller ? 'FleetDesk Assistance Control' : 'FleetDesk Assistance';
 
 class AssistanceHome extends StatefulWidget {
   const AssistanceHome({super.key});
@@ -18,7 +19,8 @@ class AssistanceHome extends StatefulWidget {
   State<AssistanceHome> createState() => _AssistanceHomeState();
 }
 
-class _AssistanceHomeState extends State<AssistanceHome> with WidgetsBindingObserver {
+class _AssistanceHomeState extends State<AssistanceHome>
+    with WidgetsBindingObserver {
   final server = gFFI.serverModel;
   AssistanceMode? mode;
   Set<Access> granted = {};
@@ -56,14 +58,20 @@ class _AssistanceHomeState extends State<AssistanceHome> with WidgetsBindingObse
   }
 
   Future<void> refresh() async {
-    final status = await platformFFI.invokeMethodWithResult<Map>('assistance_status');
+    final status =
+        await platformFFI.invokeMethodWithResult<Map>('assistance_status');
     if (!mounted || status == null) return;
     setState(() {
-      granted = {for (final item in Access.values) if (status[item.name] == true) item};
+      granted = {
+        for (final item in Access.values)
+          if (status[item.name] == true) item
+      };
     });
     server.changeStatue('input', granted.contains(Access.input));
     if (status['running'] == true && !running) {
-      mode = status['control'] == true ? AssistanceMode.control : AssistanceMode.view;
+      mode = status['control'] == true
+          ? AssistanceMode.control
+          : AssistanceMode.view;
       server.changeStatue('media', true);
       server.updateClientState();
     }
@@ -74,7 +82,8 @@ class _AssistanceHomeState extends State<AssistanceHome> with WidgetsBindingObse
       running = true;
       starting = false;
       server.fetchID();
-      refreshId = Timer.periodic(const Duration(seconds: 3), (_) => server.fetchID());
+      refreshId =
+          Timer.periodic(const Duration(seconds: 3), (_) => server.fetchID());
     } else if (running && !server.mediaOk) {
       running = false;
       refreshId?.cancel();
@@ -108,11 +117,13 @@ class _AssistanceHomeState extends State<AssistanceHome> with WidgetsBindingObse
         AndroidPermissionManager.startAction(kActionAccessibilitySettings);
       case Access.notifications:
         if (!await gFFI.invokeMethod('notification_settings')) {
-          message('Ouvrez les notifications de FleetDesk Assistance dans les réglages Android.');
+          message(
+              'Ouvrez les notifications de FleetDesk Assistance dans les réglages Android.');
         }
       case Access.capture:
         if (!await gFFI.invokeMethod('prepare_capture')) {
-          message('Capture refusée. Touchez « Capture d’écran » pour réessayer.');
+          message(
+              'Capture refusée. Touchez « Capture d’écran » pour réessayer.');
         }
         await refresh();
     }
@@ -154,19 +165,24 @@ class _AssistanceHomeState extends State<AssistanceHome> with WidgetsBindingObse
   @override
   Widget build(BuildContext context) {
     if (_controller) {
-      return AssistanceFrame(title: assistanceTitle, child: ControlForm(
-        technician: technician, connect: (id) => connect(context, id),
-      ));
+      return AssistanceFrame(
+          title: assistanceTitle,
+          child: ControlForm(
+            technician: technician,
+            connect: (id) => connect(context, id),
+          ));
     }
     final choice = mode;
     if (choice == null) {
-      return AssistanceFrame(title: assistanceTitle, child: ModePicker(choose: (value) {
-        setState(() => mode = value);
-        refresh();
-      }));
+      return AssistanceFrame(
+          title: assistanceTitle,
+          child: ModePicker(choose: (value) {
+            setState(() => mode = value);
+            refresh();
+          }));
     }
     final peer = server.clients.where((c) => !c.disconnected).firstOrNull;
-    final id = server.serverId.id;
+    final id = server.serverId.text.replaceAll(' ', '');
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (popped, _) {
@@ -176,22 +192,30 @@ class _AssistanceHomeState extends State<AssistanceHome> with WidgetsBindingObse
         title: choice.title,
         back: running ? null : back,
         child: running
-          ? SessionPanel(
-              mode: choice,
-              phoneId: server.connectStatus > 0 && RegExp(r'^\d+$').hasMatch(id) ? id : '',
-              technician: peer?.peerId,
-              connected: peer?.authorized ?? false,
-              respond: (accept) {
-                if (peer != null && !peer.authorized && !peer.disconnected && server.clients.contains(peer)) {
-                  server.sendLoginResponse(peer, accept);
-                }
-              },
-              stop: stop,
-            )
-          : PermissionList(
-              mode: choice, granted: granted, request: request,
-              start: starting ? null : start,
-            ),
+            ? SessionPanel(
+                mode: choice,
+                phoneId:
+                    server.connectStatus > 0 && RegExp(r'^\d+$').hasMatch(id)
+                        ? id
+                        : '',
+                technician: peer?.peerId,
+                connected: peer?.authorized ?? false,
+                respond: (accept) {
+                  if (peer != null &&
+                      !peer.authorized &&
+                      !peer.disconnected &&
+                      server.clients.contains(peer)) {
+                    server.sendLoginResponse(peer, accept);
+                  }
+                },
+                stop: stop,
+              )
+            : PermissionList(
+                mode: choice,
+                granted: granted,
+                request: request,
+                start: starting ? null : start,
+              ),
       ),
     );
   }

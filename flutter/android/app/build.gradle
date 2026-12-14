@@ -106,14 +106,22 @@ android {
         versionName flutterVersionName
     }
 
-    flavorDimensions "role"
-    productFlavors {
-        assistance {
-            dimension "role"
+    // Unflavored upstream builds consume app-release.apk and the per-ABI names.
+    if (project.hasProperty("fleetdeskVariants")) {
+        flavorDimensions "role"
+        productFlavors {
+            assistance {
+                dimension "role"
+            }
+            control {
+                dimension "role"
+                applicationIdSuffix ".control"
+            }
         }
-        control {
-            dimension "role"
-            applicationIdSuffix ".control"
+    } else {
+        // main already declares INTERNET, the only entry in debug and profile.
+        ["debug", "profile", "release"].each { variant ->
+            sourceSets.maybeCreate(variant).manifest.srcFile "src/assistance/AndroidManifest.xml"
         }
     }
 
