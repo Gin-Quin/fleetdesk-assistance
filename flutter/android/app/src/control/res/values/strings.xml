@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">FleetDesk Assistance Control</string>
+    <color name="fleetdesk_tile">#132B50</color>
+</resources>

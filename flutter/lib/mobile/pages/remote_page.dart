@@ -604,6 +604,32 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
 
   Widget getBottomAppBar() {
     final ffiModel = Provider.of<FfiModel>(context);
+    if (isAndroid) {
+      final control = !ffiModel.viewOnly && ffiModel.keyboard;
+      return BottomAppBar(
+        color: const Color(0xff132b50),
+        child: IconTheme(
+          data: const IconThemeData(color: Colors.white),
+          child: Row(children: [
+            IconButton(
+              tooltip: 'Terminer la session',
+              onPressed: () => clientClose(sessionId, gFFI),
+              icon: const Icon(Icons.close),
+            ),
+            Expanded(child: Text(control ? 'Contrôle' : 'Lecture seule',
+                style: const TextStyle(color: Colors.white))),
+            if (control) ...[
+              IconButton(tooltip: 'Clavier', icon: const Icon(Icons.keyboard_outlined),
+                  onPressed: openKeyboard),
+              IconButton(tooltip: 'Touches Android', icon: const Icon(Icons.phone_android),
+                  onPressed: () => gFFI.dialogManager.toggleMobileActionsOverlay(ffi: gFFI)),
+            ],
+            IconButton(tooltip: 'Masquer', icon: const Icon(Icons.expand_more),
+                onPressed: () => setState(() => _showBar = false)),
+          ]),
+        ),
+      );
+    }
     return BottomAppBar(
       elevation: 10,
       color: MyTheme.accent,

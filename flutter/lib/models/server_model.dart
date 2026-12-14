@@ -455,6 +455,7 @@ class ServerModel with ChangeNotifier {
   /// Stop the screen sharing service.
   Future<void> stopService() async {
     _isStart = false;
+    _mediaOk = false;
     closeAll();
     await parent.target?.invokeMethod("stop_service");
     await bind.mainStopService();
@@ -475,35 +476,17 @@ class ServerModel with ChangeNotifier {
     debugPrint("changeStatue value $value");
     switch (name) {
       case "media":
-        if (value && !_mediaOk) _offerInputControl();
         _mediaOk = value;
-        if (value && !_isStart) {
-          startService();
-        }
+        _isStart = value;
         break;
       case "input":
-        if (_inputOk != value) {
-          bind.mainSetOption(
-              key: kOptionEnableKeyboard,
-              value: value ? defaultOptionYes : 'N');
-        }
+        // Android gates the keyboard on both the chosen mode and accessibility.
         _inputOk = value;
         break;
       default:
         return;
     }
     notifyListeners();
-  }
-
-  // FleetDesk: offer input control once each time screen sharing becomes ready without it.
-  // The delay lets the input state, which MainService posts right after media, arrive first.
-  void _offerInputControl() {
-    Future.delayed(const Duration(seconds: 1), () {
-      final ffi = parent.target;
-      if (isAndroid && _isStart && _mediaOk && !_inputOk && ffi != null) {
-        showFleetDeskInputAlert(ffi);
-      }
-    });
   }
 
   // force
@@ -547,6 +530,13 @@ class ServerModel with ChangeNotifier {
   void addConnection(Map<String, dynamic> evt) {
     try {
       final client = Client.fromJson(jsonDecode(evt["client"]));
+      if (isAndroid && (!_mediaOk || client.isFileTransfer || client.isViewCamera ||
+          client.isTerminal || client.portForward.isNotEmpty ||
+          _clients.any((c) => !c.disconnected && c.id != client.id))) {
+        bind.cmLoginRes(connId: client.id, res: false);
+        parent.target?.invokeMethod("cancel_notification", client.id);
+        return;
+      }
       if (client.authorized) {
         parent.target?.dialogManager.dismissByTag(getLoginDialogTag(client.id));
         final index = _clients.indexWhere((c) => c.id == client.id);
@@ -581,9 +571,8 @@ class ServerModel with ChangeNotifier {
       if (desktopType == DesktopType.cm && !hideCm) {
         showCmWindow();
       }
-      scrollToBottom();
+      if (!isAndroid) scrollToBottom();
       notifyListeners();
-      if (isAndroid && !client.authorized) showLoginDialog(client);
       if (isAndroid) androidUpdatekeepScreenOn();
     } catch (e) {
       debugPrint("Failed to call loginRequest,error:$e");
@@ -711,6 +700,7 @@ class ServerModel with ChangeNotifier {
       final index = _clients.indexOf(client);
       tabController.remove(index);
       _clients.remove(client);
+      notifyListeners();
       if (isAndroid) androidUpdatekeepScreenOn();
     }
   }
@@ -719,6 +709,10 @@ class ServerModel with ChangeNotifier {
     try {
       final id = int.parse(evt['id'] as String);
       final close = (evt['close'] as String) == 'true';
+      if (isAndroid && _clients.any((c) => c.id == id && c.authorized)) {
+        stopService();
+        return;
+      }
       if (_clients.any((c) => c.id == id)) {
         final index = _clients.indexWhere((client) => client.id == id);
         if (index >= 0) {

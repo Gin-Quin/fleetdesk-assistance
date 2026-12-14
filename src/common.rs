@@ -2534,7 +2534,27 @@ pub fn apply_fleetdesk_server() {
     // Empty and fixed: the relay is derived from our server, and there is no API server.
     settings.insert(keys::OPTION_RELAY_SERVER.to_owned(), String::new());
     settings.insert(keys::OPTION_API_SERVER.to_owned(), String::new());
-    // Updates come from managed Google Play, never from RustDesk's releases.
+    #[cfg(target_os = "android")]
+    {
+        // Every session requires a local decision, including upgrades with a saved password.
+        settings.insert(keys::OPTION_APPROVE_MODE.to_owned(), "click".to_owned());
+        for option in [
+            keys::OPTION_DIRECT_SERVER,
+            keys::OPTION_ENABLE_LAN_DISCOVERY,
+            keys::OPTION_ENABLE_CLIPBOARD,
+            keys::OPTION_ENABLE_FILE_TRANSFER,
+            keys::OPTION_ENABLE_AUDIO,
+            keys::OPTION_ENABLE_CAMERA,
+            keys::OPTION_ENABLE_TERMINAL,
+            keys::OPTION_ENABLE_TUNNEL,
+            keys::OPTION_ENABLE_REMOTE_RESTART,
+            keys::OPTION_ENABLE_RECORD_SESSION,
+            keys::OPTION_ALLOW_REMOTE_CONFIG_MODIFICATION,
+        ] {
+            settings.insert(option.to_owned(), "N".to_owned());
+        }
+    }
+    // Updates come from FleetDesk.
     config::OVERWRITE_LOCAL_SETTINGS
         .write()
         .unwrap()

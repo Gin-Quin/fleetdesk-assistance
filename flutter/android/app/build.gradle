@@ -106,6 +106,17 @@ android {
         versionName flutterVersionName
     }
 
+    flavorDimensions "role"
+    productFlavors {
+        assistance {
+            dimension "role"
+        }
+        control {
+            dimension "role"
+            applicationIdSuffix ".control"
+        }
+    }
+
     signingConfigs {
       release {
         keyAlias keystoreProperties['keyAlias']

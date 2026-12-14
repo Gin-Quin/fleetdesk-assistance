@@ -81,7 +81,7 @@ class InputService : AccessibilityService() {
 
     private fun notifyInputState() {
         // The Flutter UI may not be running to forward this, e.g. when enabled from system settings.
-        FFI.setInputServiceOpen(isOpen)
+        FFI.setInputServiceOpen(isOpen && MainService.controlRequested)
         val inputState = isOpen.toString()
         Handler(Looper.getMainLooper()).post {
             MainActivity.flutterMethodChannel?.invokeMethod(
