@@ -29,6 +29,8 @@ if [[ ! -f "$SODIUM_LIB_DIR/libsodium.a" ]]; then
     make -j4 install
   )
 fi
+# The pinned CoreAudio bindings forward the Rust triple verbatim to Clang.
+export BINDGEN_EXTRA_CLANG_ARGS="--target=arm64-apple-ios15.0-simulator -isysroot $(xcrun --sdk iphonesimulator --show-sdk-path)"
 cargo build --locked --release --features flutter --target aarch64-apple-ios-sim --lib
 cd flutter
 flutter build ios --simulator --debug

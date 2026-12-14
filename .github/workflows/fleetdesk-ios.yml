@@ -23,7 +23,6 @@ jobs:
     needs: generate-bridge
     runs-on: macos-latest
     env:
-      IPHONEOS_DEPLOYMENT_TARGET: "15.0"
       FLEETDESK_RENDEZVOUS_SERVER: ${{ vars.FLEETDESK_RENDEZVOUS_SERVER }}
       FLEETDESK_RS_PUB_KEY: ${{ vars.FLEETDESK_RS_PUB_KEY }}
     steps:
@@ -60,7 +59,7 @@ jobs:
       - name: Compile the iPhone engine
         run: |
           "$VCPKG_ROOT/vcpkg" install --triplet arm64-ios --x-install-root="$VCPKG_ROOT/installed"
-          cargo build --locked --features flutter,hwcodec --release --target aarch64-apple-ios --lib
+          IPHONEOS_DEPLOYMENT_TARGET=15.0 cargo build --locked --features flutter,hwcodec --release --target aarch64-apple-ios --lib
       - name: Archive Control without signing or publishing
         working-directory: flutter
         run: |

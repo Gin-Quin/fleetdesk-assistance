@@ -29,9 +29,8 @@ Définir `VCPKG_ROOT` vers le répertoire de vcpkg et exporter les deux variable
 
 ```sh
 rustup target add aarch64-apple-ios
-export IPHONEOS_DEPLOYMENT_TARGET=15.0
 "$VCPKG_ROOT/vcpkg" install --triplet arm64-ios --x-install-root="$VCPKG_ROOT/installed"
-cargo build --locked --features flutter,hwcodec --release --target aarch64-apple-ios --lib
+IPHONEOS_DEPLOYMENT_TARGET=15.0 cargo build --locked --features flutter,hwcodec --release --target aarch64-apple-ios --lib
 cd flutter
 flutter test test/assistance_test.dart
 flutter build ipa --release --no-codesign
