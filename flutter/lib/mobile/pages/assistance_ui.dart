@@ -36,66 +36,68 @@ class AssistanceFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: ThemeData.light(useMaterial3: true).copyWith(
-        colorScheme:
-            ColorScheme.fromSeed(seedColor: _blue).copyWith(primary: _blue),
-      ),
-      child: Scaffold(
-        body: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [Color(0xfff8f2fc), Colors.white, Color(0xffe6f2ff)],
+    final content = Container(
+      constraints: const BoxConstraints(maxWidth: 480),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Image.asset('assets/fleetdesk.png',
+            width: back == null ? 76 : 50, excludeFromSemantics: true),
+        const SizedBox(height: 18),
+        Semantics(
+          header: true,
+          child: Text(title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 28,
+                  height: 1.16,
+                  letterSpacing: -0.8,
+                  color: _ink)),
+        ),
+        const SizedBox(height: 32),
+        child,
+      ]),
+    );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark
+          .copyWith(statusBarColor: Colors.transparent),
+      child: Theme(
+        data: ThemeData.light(useMaterial3: true).copyWith(
+          colorScheme:
+              ColorScheme.fromSeed(seedColor: _blue).copyWith(primary: _blue),
+        ),
+        child: Scaffold(
+          body: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: [Color(0xfff8f2fc), Colors.white, Color(0xffe6f2ff)],
+              ),
             ),
-          ),
-          child: SafeArea(
-            child: Column(children: [
-              if (back != null)
-                Align(
+            child: SafeArea(
+              child: Column(children: [
+                if (back != null)
+                  Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
                       onPressed: back,
                       icon: const Icon(Icons.arrow_back_rounded),
                       label: const Text('Retour'),
-                    )),
-              Expanded(
+                    ),
+                  ),
+                Expanded(
                   child: LayoutBuilder(
-                      builder: (_, size) => SingleChildScrollView(
-                            child: ConstrainedBox(
-                              constraints:
-                                  BoxConstraints(minHeight: size.maxHeight),
-                              child: Center(
-                                  child: Container(
-                                constraints:
-                                    const BoxConstraints(maxWidth: 480),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 24, vertical: 28),
-                                child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Image.asset('assets/fleetdesk.png',
-                                          width: back == null ? 76 : 50,
-                                          excludeFromSemantics: true),
-                                      const SizedBox(height: 18),
-                                      Semantics(
-                                          header: true,
-                                          child: Text(title,
-                                              textAlign: TextAlign.center,
-                                              style: const TextStyle(
-                                                  fontWeight: FontWeight.w800,
-                                                  fontSize: 28,
-                                                  height: 1.16,
-                                                  letterSpacing: -0.8,
-                                                  color: _ink))),
-                                      const SizedBox(height: 32),
-                                      child,
-                                    ]),
-                              )),
-                            ),
-                          ))),
-            ]),
+                    builder: (_, size) => SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: size.maxHeight),
+                        child: Center(child: content),
+                      ),
+                    ),
+                  ),
+                ),
+              ]),
+            ),
           ),
         ),
       ),
@@ -108,22 +110,31 @@ class _Action extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onTap;
   final Color color;
-  const _Action(this.label, this.icon, this.onTap, {this.color = _blue});
+  final bool choice;
+  const _Action(this.label, this.icon, this.onTap,
+      {this.color = _blue, this.choice = false});
 
   @override
-  Widget build(BuildContext context) => FilledButton.icon(
+  Widget build(BuildContext context) => FilledButton(
         style: FilledButton.styleFrom(
           backgroundColor: color,
           foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(68),
+          minimumSize: Size.fromHeight(choice ? 84 : 68),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
         ),
         onPressed: onTap,
-        icon: Icon(icon, size: 25),
-        label: Text(label, textAlign: TextAlign.center),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(icon, size: 25),
+          const SizedBox(width: 12),
+          Flexible(
+            fit: choice ? FlexFit.tight : FlexFit.loose,
+            child: Text(label, textAlign: TextAlign.center),
+          ),
+          if (choice) const SizedBox(width: 12),
+        ]),
       );
 }
 
@@ -134,11 +145,12 @@ class ModePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(children: [
         _Action('Je veux partager mon écran', Icons.screen_share_outlined,
-            () => choose(AssistanceMode.view)),
+            () => choose(AssistanceMode.view),
+            choice: true),
         const SizedBox(height: 16),
         _Action('Je veux donner le contrôle à distance',
             Icons.touch_app_outlined, () => choose(AssistanceMode.control),
-            color: _ink),
+            color: _ink, choice: true),
       ]);
 }
 
@@ -168,7 +180,7 @@ class PermissionList extends StatelessWidget {
         const SizedBox(height: 14),
         if (mode.required.every(granted.contains))
           _Action(
-              mode.action,
+              start == null ? 'Démarrage…' : mode.action,
               mode.control
                   ? Icons.touch_app_outlined
                   : Icons.screen_share_outlined,
@@ -222,7 +234,7 @@ class PermissionList extends StatelessWidget {
                               fontSize: 17,
                               fontWeight: FontWeight.w700)),
                       const SizedBox(height: 3),
-                      Text(ok ? 'Autorisé' : 'À autoriser',
+                      Text(ok ? 'Accès autorisé' : 'À autoriser',
                           style: TextStyle(
                               color: color, fontWeight: FontWeight.w600)),
                       if (!ok)

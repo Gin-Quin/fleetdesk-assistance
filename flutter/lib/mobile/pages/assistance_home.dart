@@ -68,7 +68,9 @@ class _AssistanceHomeState extends State<AssistanceHome>
       };
     });
     server.changeStatue('input', granted.contains(Access.input));
-    if (status['running'] == true && !running) {
+    if (running && status['running'] != true) {
+      server.changeStatue('media', false);
+    } else if (status['running'] == true && !running) {
       mode = status['control'] == true
           ? AssistanceMode.control
           : AssistanceMode.view;

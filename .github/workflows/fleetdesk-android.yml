@@ -249,6 +249,10 @@ jobs:
           "$tools/aapt" dump badging "$APK" > badging.txt
           grep -F "package: name='${{ matrix.package }}'" badging.txt
           "$tools/aapt" dump xmltree "$APK" AndroidManifest.xml > manifest.txt
+          if grep -E 'android.permission.(CAMERA|RECORD_AUDIO|SYSTEM_ALERT_WINDOW|RECEIVE_BOOT_COMPLETED)' manifest.txt; then
+            echo "::error::Unexpected permission in Assistance APK"
+            exit 1
+          fi
           if [ "${{ matrix.flavor }}" = assistance ]; then
             grep -F '.InputService' manifest.txt
             grep -F '.MainService' manifest.txt

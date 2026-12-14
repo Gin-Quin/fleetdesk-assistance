@@ -47,7 +47,7 @@ void main() {
     expect(requested, Access.input);
     await tester.pumpWidget(
         permissions(AssistanceMode.control, {...basic, Access.input}));
-    expect(find.text('Autorisé'), findsNWidgets(3));
+    expect(find.text('Accès autorisé'), findsNWidgets(3));
     await tester.ensureVisible(find.text('Donner le contrôle à distance'));
     await tester.tap(find.text('Donner le contrôle à distance'));
     expect(starts, 2);
@@ -97,5 +97,35 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Se connecter'));
     expect(target, '1234567890');
+  });
+
+  testWidgets('Permissions remain reachable on a compact phone with large text',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    var started = false;
+    await tester.pumpWidget(MaterialApp(
+      home: MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
+        child: AssistanceFrame(
+          title: 'Contrôle à distance',
+          back: () {},
+          child: PermissionList(
+            mode: AssistanceMode.control,
+            granted: Access.values.toSet(),
+            request: (_) {},
+            start: () => started = true,
+          ),
+        ),
+      ),
+    ));
+    final button = find.text('Donner le contrôle à distance');
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    expect(started, isTrue);
+    expect(tester.takeException(), isNull);
   });
 }
