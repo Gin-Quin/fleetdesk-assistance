@@ -23,7 +23,7 @@ Pour un essai sur appareil, ouvrir `flutter/ios/Runner.xcworkspace` sur un Mac a
 
 ### Compilation locale sur Mac Apple Silicon
 
-Utiliser Xcode avec le SDK iOS, CocoaPods, Rust, Flutter 3.24.5 et le commit de vcpkg indiqué dans `.github/workflows/fleetdesk-ios.yml`. Installer `nasm` et `yasm`. Initialiser les sous-modules et extraire à la racine l’artefact `bridge-artifact` de la même révision. La version Flutter de ce dépôt nécessite le correctif `.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff` appliqué une fois au SDK Flutter.
+Utiliser Xcode avec le SDK iOS, CocoaPods, Rust, Flutter 3.24.5 et le commit de vcpkg indiqué dans `.github/workflows/fleetdesk-ios.yml`. Installer `nasm` et `yasm`. Pour le simulateur, vérifier aussi que `jq` est disponible (`brew install jq` si nécessaire). Initialiser les sous-modules et extraire à la racine l’artefact `bridge-artifact` de la même révision. La version Flutter de ce dépôt nécessite le correctif `.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff` appliqué une fois au SDK Flutter.
 
 Définir `VCPKG_ROOT` vers le répertoire de vcpkg et exporter les deux variables du dépôt `FLEETDESK_RENDEZVOUS_SERVER` et `FLEETDESK_RS_PUB_KEY`. La compilation iOS refuse une configuration absente ou vide. Depuis la racine du dépôt, pour un iPhone physique, exécuter les commandes suivantes.
 
@@ -71,6 +71,11 @@ Pour valider iOS, utiliser un iPhone comme poste du technicien et un téléphone
 
 | Fichiers | Comportement modifié et raison |
 | --- | --- |
+| `flutter/ios/Runner.xcodeproj/project.pbxproj`, `Runner/Info.plist`, `Runner/Runner.entitlements`, `Runner/Assets.xcassets`, `Runner/Base.lproj/LaunchScreen.storyboard` | Donner à Control son identifiant, ses icônes et son écran de lancement, retirer les capacités inutiles et lier la bibliothèque correspondant à l’appareil ou au simulateur Apple Silicon. |
+| `flutter/lib/main.dart`, `common.dart`, `mobile/pages/assistance_home.dart`, `models/native_model.dart` | Faire démarrer l’iPhone dans le rôle de technicien, afficher l’ID et traduire les messages avec le même nom. Sur Android, la variante installée continue de déterminer le rôle. |
+| `flutter/lib/mobile/pages/assistance_ui.dart`, `remote_page.dart`, `flutter/test/assistance_test.dart` | Fermer le pavé numérique iOS en touchant hors du champ, tester ce geste et donner au technicien iPhone les mêmes commandes de session que sur Android. |
+| `src/common.rs`, `.github/workflows/flutter-build.yml` | Fournir le serveur et sa clé dès la compilation iOS, refuser une configuration incomplète et appliquer les réglages de confidentialité de FleetDesk. |
+| `res/vcpkg/libvpx/portfile.cmake` | Employer le SDK du simulateur pour le décodage vidéo simulé, en conservant le SDK iPhone pour les appareils physiques. |
 | `.github/workflows/fleetdesk-android.yml`, `flutter/android/app/build.gradle` | Compiler et signer les deux applications sous des identifiants distincts, préserver la mise à jour des téléphones clients et vérifier les services de chaque APK. |
 | `flutter/android/app/src/main/AndroidManifest.xml`, `res/values/strings.xml` | Séparer les services du client, retirer les accès inutiles et le démarrage automatique, afficher le nom et l’icône du bon produit dans Android. |
 | `MainActivity.kt` | Relier la demande de capture à l’écran des autorisations, démarrer uniquement sur action explicite et libérer la liaison à la fin de chaque session. |

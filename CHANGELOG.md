@@ -1,5 +1,6 @@
 ## 2026-12-14
 
+- Xcode cible ARM64 sur le simulateur Apple Silicon pour lier le moteur de Control. Le guide précise les dépendances et les parcours à vérifier sur iPhone.
 - FleetDesk Assistance Control sur iPhone reprend la connexion par ID, la demande d’accord, les commandes de session et le clavier du technicien. Le pavé numérique se ferme en touchant hors du champ.
 - Le projet iOS utilise l’identité FleetDesk et exige la configuration du serveur à la compilation. GitHub Actions peut produire une archive Xcode sans signature ni publication.
 - Le guide décrit la signature iOS et les essais sur iPhone. Un script prépare les bibliothèques pour le simulateur Apple Silicon, séparément de la version pour appareil physique.
