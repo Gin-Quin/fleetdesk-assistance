@@ -77,7 +77,10 @@ impl FrameRaw {
         if self.enable.not() || !self.ready {
             return None;
         }
-        if self.last_update.elapsed() > self.timeout {
+        // A static screen may not produce a second frame while the encoder starts.
+        // set_enable clears the pending frame on every stop and capture restart.
+        let first_video_frame = self.name == "video" && dst.is_empty();
+        if !first_video_frame && self.last_update.elapsed() > self.timeout {
             log::trace!("Failed to take {} raw,timeout!", self.name);
             return None;
         }

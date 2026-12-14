@@ -25,6 +25,7 @@ Les deux applications utilisent le même serveur FleetDesk. Elles peuvent cohabi
 ## Vérifier sur deux appareils
 
 - Refuser la capture, vérifier que le démarrage reste impossible, puis réessayer.
+- Après accord, laisser le téléphone immobile. Control doit afficher l’écran de session sans attendre le prochain geste. Quitter ensuite côté client pendant que le clavier de Control est ouvert et vérifier que le message de fin reste accessible.
 - Activer l’accessibilité, ouvrir une session de contrôle et vérifier une saisie dans la calculatrice.
 - Arrêter la session depuis Android et vérifier la déconnexion des deux côtés.
 - Garder l’accessibilité active et démarrer un partage simple. Refuser une première demande, en accepter une seconde. Vérifier que les touches du technicien ne changent rien et que les actions locales sont visibles.
@@ -38,6 +39,7 @@ Les deux applications utilisent le même serveur FleetDesk. Elles peuvent cohabi
 | `flutter/android/app/src/main/AndroidManifest.xml`, `res/values/strings.xml` | Séparer les services du client, retirer les accès inutiles et le démarrage automatique, afficher le nom et l’icône du bon produit dans Android. |
 | `MainActivity.kt` | Relier la demande de capture à l’écran des autorisations, démarrer uniquement sur action explicite et libérer la liaison à la fin de chaque session. |
 | `MainService.kt`, `InputService.kt` | Limiter les gestes et le clavier au contrôle autorisé, même avec l’accessibilité déjà active. Maintenir une notification identifiable et arrêter le partage dès le retrait de l’accord. |
+| `libs/scrap/src/android/ffi.rs` | Conserver la première image de la capture le temps que l’encodeur démarre, pour qu’un écran immobile apparaisse sans attendre un geste. Chaque arrêt efface l’image en attente. |
 | `ffi.kt`, `src/flutter_ffi.rs`, `src/common.rs` | Arrêter le service depuis Android même sans écran Flutter, imposer l’accord local et désactiver les fonctions hors assistance, y compris après mise à jour. |
 | `flutter/lib/main.dart`, `models/native_model.dart` | Charger le bon accueil Android, éviter les gestes dupliqués côté Control et afficher les messages en français en conservant la configuration qui contient l’ID du téléphone. |
 | `flutter/lib/models/server_model.dart` | Remplacer les anciennes fenêtres de connexion par une seule demande dans l’écran de session et arrêter le partage quand le technicien quitte. |

@@ -9,3 +9,5 @@
 - Control affiche l’ID du technicien pendant l’attente de l’accord, sans demander de mot de passe. Les messages d’attente et de fin sont en français.
 - Un appui dans Control produit un seul geste distant et le clavier laisse le champ de saisie du téléphone visible.
 - La notification ramène à la session et la liaison au service Android est libérée après chaque arrêt.
+- Le clavier de Control se ferme quand la session s’arrête pendant une saisie, pour laisser le message de fin accessible.
+- Le démarrage de l’encodeur ne fait plus expirer la première image d’un écran Android immobile.
