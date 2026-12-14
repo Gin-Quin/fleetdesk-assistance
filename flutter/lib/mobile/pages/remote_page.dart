@@ -286,7 +286,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   void onSoftKeyboardChanged(bool visible) {
     if (!visible) {
       // A closing session gives focus to a dialog. Don't reopen the editor over it.
-      if (isAndroid && _showEdit) {
+      if (isMobile && _showEdit) {
         _timer?.cancel();
         _showEdit = false;
         _mobileFocusNode.unfocus();
@@ -317,7 +317,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
       _iosKeyboardWorkaroundTimer = null;
       _timer?.cancel();
       _timer = Timer(kMobileDelaySoftKeyboardFocus, () {
-        if (isAndroid && !_showEdit) return;
+        if (isMobile && !_showEdit) return;
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual,
             overlays: SystemUiOverlay.values);
         _mobileFocusNode.requestFocus();
@@ -611,7 +611,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
 
   Widget getBottomAppBar() {
     final ffiModel = Provider.of<FfiModel>(context);
-    if (isAndroid) {
+    if (isMobile) {
       final control = !ffiModel.viewOnly && ffiModel.keyboard;
       return BottomAppBar(
         color: const Color(0xff132b50),
@@ -1079,7 +1079,7 @@ class _KeyHelpToolsState extends State<KeyHelpTools> {
         (inputModel.alt && !keyboard.isAltPressed) ||
         (inputModel.shift && !keyboard.isShiftPressed) ||
         (inputModel.command && !keyboard.isMetaPressed);
-    if (isAndroid || (!_pin && !hasTouchModifier && !widget.requestShow)) {
+    if (isMobile || (!_pin && !hasTouchModifier && !widget.requestShow)) {
       gFFI.cursorModel
           .keyHelpToolsVisibilityChanged(null, widget.keyboardIsVisible);
       return Offstage();

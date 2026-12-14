@@ -63,6 +63,11 @@ final isWebOnWindows = isWebOnWindows_;
 final isWebOnLinux = isWebOnLinux_;
 final isWebOnMacOs = isWebOnMacOS_;
 var isMobile = isAndroid || isIOS;
+// Only Android ships both roles. The iOS app is always the technician client.
+final isAssistanceControl = isIOS || (isAndroid && appFlavor == 'control');
+final assistanceTitle = isAssistanceControl
+    ? 'FleetDesk Assistance Control'
+    : 'FleetDesk Assistance';
 var version = '';
 int androidVersion = 0;
 
@@ -1352,7 +1357,7 @@ Widget msgboxIcon(String type) {
 
 // title should be null
 Widget msgboxContent(String type, String title, String text) {
-  if (isAndroid && appFlavor == 'control') {
+  if (isAssistanceControl) {
     final content = assistanceDialog(type, text, bind.mainGetMyId);
     if (content != null) return content;
   }

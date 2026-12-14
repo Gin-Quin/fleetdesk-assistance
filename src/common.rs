@@ -2518,6 +2518,13 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 // FleetDesk Assistance: our self-hosted RustDesk server, fixed at build time
 // (FLEETDESK_RENDEZVOUS_SERVER, FLEETDESK_RS_PUB_KEY) and read-only in the app,
 // so phones never need a manual setup nor reach the public RustDesk servers.
+#[cfg(target_os = "ios")]
+const _: () = {
+    // Refuse to build a technician client that falls back to public rendezvous servers.
+    assert!(!env!("FLEETDESK_RENDEZVOUS_SERVER").is_empty());
+    assert!(!env!("FLEETDESK_RS_PUB_KEY").is_empty());
+};
+
 pub fn apply_fleetdesk_server() {
     let (Some(server), Some(key)) = (
         option_env!("FLEETDESK_RENDEZVOUS_SERVER"),
@@ -2534,7 +2541,7 @@ pub fn apply_fleetdesk_server() {
     // Empty and fixed: the relay is derived from our server, and there is no API server.
     settings.insert(keys::OPTION_RELAY_SERVER.to_owned(), String::new());
     settings.insert(keys::OPTION_API_SERVER.to_owned(), String::new());
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_os = "ios"))]
     {
         // Every session requires a local decision, including upgrades with a saved password.
         settings.insert(keys::OPTION_APPROVE_MODE.to_owned(), "click".to_owned());

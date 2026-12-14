@@ -179,6 +179,8 @@ void runMobileApp() async {
   if (isAndroid) {
     androidChannelInit();
     platformFFI.syncAndroidServiceAppDirConfigPath();
+  }
+  if (isMobile) {
     draggablePositions.load();
     runApp(App());
     return;
@@ -501,7 +503,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         child: GetMaterialApp(
           navigatorKey: globalKey,
           debugShowCheckedModeBanner: false,
-          title: isAndroid
+          title: isMobile
               ? assistanceTitle
               : isWeb
                   ? '${bind.mainGetAppNameSync()} Web Client V2 (Preview)'
@@ -509,7 +511,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           theme: MyTheme.lightTheme,
           darkTheme: MyTheme.darkTheme,
           themeMode: MyTheme.currentThemeMode(),
-          home: isAndroid
+          home: isMobile
               ? const AssistanceHome()
               : isDesktop
                   ? const DesktopTabPage()
@@ -527,7 +529,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
             BotToastNavigatorObserver(),
           ],
           // Replaying accessibility touches on Control turns a single tap into two fingers.
-          builder: isAndroid
+          builder: isMobile
               ? (context, child) => isAssistanceControl
                   ? child!
                   : AccessibilityListener(child: child)

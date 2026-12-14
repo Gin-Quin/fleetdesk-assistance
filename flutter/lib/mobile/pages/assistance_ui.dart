@@ -396,6 +396,10 @@ class _ControlFormState extends State<ControlForm> {
   Widget build(BuildContext context) => Column(children: [
         TextField(
           controller: controller,
+          // The iPhone number pad has no Done key.
+          onTapOutside: Theme.of(context).platform == TargetPlatform.iOS
+              ? (_) => FocusScope.of(context).unfocus()
+              : null,
           keyboardType: TextInputType.number,
           textInputAction: TextInputAction.go,
           inputFormatters: [

@@ -1,17 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../common.dart';
 import '../../consts.dart';
 import '../../models/platform_model.dart';
 import 'assistance_ui.dart';
-
-const isAssistanceControl = appFlavor == 'control';
-const assistanceTitle = isAssistanceControl
-    ? 'FleetDesk Assistance Control'
-    : 'FleetDesk Assistance';
 
 class AssistanceHome extends StatefulWidget {
   const AssistanceHome({super.key});

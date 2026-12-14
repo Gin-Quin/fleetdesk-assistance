@@ -108,6 +108,31 @@ void main() {
     expect(target, '1234567890');
   });
 
+  testWidgets('iPhone number pad can be dismissed without starting a session',
+      (tester) async {
+    tester.view.physicalSize = const Size(375, 667);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    String? target;
+    await tester.pumpWidget(MaterialApp(
+      home: AssistanceFrame(
+        title: 'FleetDesk Assistance Control',
+        child: ControlForm(
+            technician: '1000000000', connect: (value) => target = value),
+      ),
+    ));
+    await tester.enterText(find.byType(TextField), '123456789');
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tap(find.text('FleetDesk Assistance Control'));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(target, isNull);
+    await tester.tap(find.text('Se connecter'));
+    expect(target, '123456789');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('Control shows the technician ID while waiting for approval',
       (tester) async {
     await tester.pumpWidget(screen(assistanceDialog(

@@ -1,0 +1,77 @@
+name: FleetDesk Assistance Control iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["feat/ios-*"]
+    paths:
+      - ".github/workflows/fleetdesk-ios.yml"
+      - "flutter/ios/**"
+      - "flutter/lib/**"
+      - "flutter/test/assistance_test.dart"
+      - "src/**"
+      - "res/vcpkg/**"
+
+permissions:
+  contents: read
+
+jobs:
+  generate-bridge:
+    uses: ./.github/workflows/bridge.yml
+
+  archive:
+    needs: generate-bridge
+    runs-on: macos-15
+    env:
+      IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+      FLEETDESK_RENDEZVOUS_SERVER: ${{ vars.FLEETDESK_RENDEZVOUS_SERVER }}
+      FLEETDESK_RS_PUB_KEY: ${{ vars.FLEETDESK_RS_PUB_KEY }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Check server configuration
+        run: |
+          test -n "$FLEETDESK_RENDEZVOUS_SERVER"
+          test -n "$FLEETDESK_RS_PUB_KEY"
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: bridge-artifact
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: "3.24.5"
+      - name: Test the mobile assistance flow
+        run: |
+          git -C "$FLUTTER_ROOT" apply "$GITHUB_WORKSPACE/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff"
+          cd flutter
+          flutter test test/assistance_test.dart
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+        with:
+          toolchain: "1.75"
+          targets: aarch64-apple-ios
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        with:
+          key: fleetdesk-aarch64-apple-ios
+      - run: brew install nasm yasm
+      - uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
+        with:
+          vcpkgGitCommitId: 9e593bb18ea69cc5095e012465dcd675a822ed0d
+      - name: Compile the iPhone engine
+        run: |
+          "$VCPKG_ROOT/vcpkg" install --triplet arm64-ios --x-install-root="$VCPKG_ROOT/installed"
+          cargo build --locked --features flutter,hwcodec --release --target aarch64-apple-ios --lib
+      - name: Archive Control without signing or publishing
+        working-directory: flutter
+        run: |
+          flutter build ipa --release --no-codesign --build-number="$GITHUB_RUN_NUMBER"
+          archive=build/ios/archive/Runner.xcarchive
+          plist="$archive/Products/Applications/Runner.app/Info.plist"
+          test "$(plutil -extract CFBundleIdentifier raw "$plist")" = fr.telcomentreprises.fleetdesk.assistance.control
+          test "$(plutil -extract CFBundleDisplayName raw "$plist")" = "FleetDesk Assistance Control"
+          ditto -c -k --keepParent "$archive" FleetDesk-Control-iOS.xcarchive.zip
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: fleetdesk-assistance-control-ios-unsigned
+          path: flutter/FleetDesk-Control-iOS.xcarchive.zip
+          if-no-files-found: error

@@ -795,6 +795,9 @@ jobs:
   build-rustdesk-ios:
     if: ${{ inputs.upload-artifact }}
     name: build rustdesk ios ipa
+    env:
+      FLEETDESK_RENDEZVOUS_SERVER: ${{ vars.FLEETDESK_RENDEZVOUS_SERVER }}
+      FLEETDESK_RS_PUB_KEY: ${{ vars.FLEETDESK_RS_PUB_KEY }}
     runs-on: ${{ matrix.job.os }}
     needs: [generate-bridge]
     strategy:

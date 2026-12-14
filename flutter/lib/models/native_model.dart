@@ -106,12 +106,10 @@ class PlatformFFI {
 
   String translate(String name, String locale) {
     final text =
-        _ffiBind.translate(name: name, locale: isAndroid ? 'fr' : locale);
+        _ffiBind.translate(name: name, locale: isMobile ? 'fr' : locale);
     // Keep the native app name stable: it also selects the existing phone ID's config file.
-    if (!isAndroid || !text.contains('RustDesk')) return text;
-    return text.replaceAll('RustDesk', appFlavor == 'control'
-        ? 'FleetDesk Assistance Control'
-        : 'FleetDesk Assistance');
+    if (!isMobile || !text.contains('RustDesk')) return text;
+    return text.replaceAll('RustDesk', assistanceTitle);
   }
 
   Uint8List? getRgba(SessionID sessionId, int display, int bufSize) {
