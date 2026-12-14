@@ -15,8 +15,7 @@ triplet=arm64-ios-simulator-release
 # does not recognise aarch64-apple-ios-sim, so supply its library directly.
 export VCPKG_ROOT="$sim"
 ln -sfn "$triplet" "$sim/installed/arm64-ios"
-export SODIUM_LIB_DIR="$sim/sodium/lib"
-if [[ ! -f "$SODIUM_LIB_DIR/libsodium.a" ]]; then
+if [[ ! -f "$sim/sodium/lib/libsodium.a" ]]; then
   manifest=$(cargo metadata --locked --format-version 1 --filter-platform aarch64-apple-ios-sim |
     jq -er '.packages[] | select(.name == "libsodium-sys") | .manifest_path')
   sodium="$(dirname "$manifest")/libsodium"
@@ -31,6 +30,9 @@ if [[ ! -f "$SODIUM_LIB_DIR/libsodium.a" ]]; then
 fi
 # The pinned CoreAudio bindings forward the Rust triple verbatim to Clang.
 export BINDGEN_EXTRA_CLANG_ARGS="--target=arm64-apple-ios15.0-simulator -isysroot $(xcrun --sdk iphonesimulator --show-sdk-path)"
-cargo build --locked --release --features flutter --target aarch64-apple-ios-sim --lib
+# The host build script also uses sodium. Only override the simulator target.
+cargo build --locked --release --features flutter --target aarch64-apple-ios-sim --lib \
+  --config 'target.aarch64-apple-ios-sim.sodium.rustc-link-lib=["static=sodium"]' \
+  --config "target.aarch64-apple-ios-sim.sodium.rustc-link-search=['native=$sim/sodium/lib']"
 cd flutter
 flutter build ios --simulator --debug

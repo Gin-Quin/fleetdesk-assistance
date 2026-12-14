@@ -11,6 +11,7 @@ on:
       - "flutter/test/assistance_test.dart"
       - "src/**"
       - "res/vcpkg/**"
+      - "res/vcpkg-triplets/arm64-ios.cmake"
 
 permissions:
   contents: read
@@ -21,7 +22,7 @@ jobs:
 
   archive:
     needs: generate-bridge
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     env:
       FLEETDESK_RENDEZVOUS_SERVER: ${{ vars.FLEETDESK_RENDEZVOUS_SERVER }}
       FLEETDESK_RS_PUB_KEY: ${{ vars.FLEETDESK_RS_PUB_KEY }}
@@ -58,7 +59,8 @@ jobs:
           vcpkgGitCommitId: 9e593bb18ea69cc5095e012465dcd675a822ed0d
       - name: Compile the iPhone engine
         run: |
-          "$VCPKG_ROOT/vcpkg" install --triplet arm64-ios --x-install-root="$VCPKG_ROOT/installed"
+          "$VCPKG_ROOT/vcpkg" install --classic --triplet arm64-ios --overlay-triplets="$PWD/res/vcpkg-triplets" \
+            --overlay-ports="$PWD/res/vcpkg" aom libvpx libyuv opus ffmpeg
           IPHONEOS_DEPLOYMENT_TARGET=15.0 cargo build --locked --features flutter,hwcodec --release --target aarch64-apple-ios --lib
       - name: Archive Control without signing or publishing
         working-directory: flutter

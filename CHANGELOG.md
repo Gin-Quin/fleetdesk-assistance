@@ -4,6 +4,7 @@
 - Le projet iOS utilise l’identité FleetDesk et exige la configuration du serveur à la compilation. GitHub Actions peut produire une archive Xcode sans signature ni publication.
 - Le guide décrit la signature iOS et les essais sur iPhone. Un script prépare les bibliothèques pour le simulateur Apple Silicon, séparément de la version pour appareil physique.
 - La compilation sépare les outils macOS des bibliothèques iOS et indique à Clang la cible du simulateur pour CoreAudio.
+- Les dépendances natives ciblent iOS 15 et la compilation du simulateur distingue la bibliothèque de chiffrement du Mac de celle de l’iPhone. Le workflow compile pour iPhone depuis un Mac Intel.
 - FleetDesk Assistance pour Android propose le partage en lecture seule ou le contrôle à distance, vérifie les autorisations et demande une confirmation locale pour chaque session.
 - FleetDesk Assistance Control pour Android permet au technicien de saisir l’ID du téléphone et de rejoindre la session depuis son propre smartphone.
 - La compilation produit deux APK signés distincts. Seule l’application cliente conserve l’identifiant utilisé dans les profils FleetDesk.
