@@ -1,3 +1,7 @@
+## 2026-12-15
+
+- Control pour iOS déclare l’usage de l’appareil photo et de la photothèque par les composants de lecture de codes QR pour corriger les deux erreurs Transporter 90683. La compilation vérifie ces deux descriptions dans l’archive.
+
 ## 2026-12-14
 
 - Xcode cible ARM64 sur le simulateur Apple Silicon pour lier le moteur de Control. Le guide précise les dépendances et les parcours à vérifier sur iPhone.

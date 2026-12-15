@@ -70,6 +70,11 @@ jobs:
           plist="$archive/Products/Applications/Runner.app/Info.plist"
           test "$(plutil -extract CFBundleIdentifier raw "$plist")" = fr.telcomentreprises.fleetdesk.assistance.control
           test "$(plutil -extract CFBundleDisplayName raw "$plist")" = "FleetDesk Assistance Control"
+          # Transporter 90683: the linked QR scanner and image picker reference both APIs.
+          for key in NSCameraUsageDescription NSPhotoLibraryUsageDescription; do
+            purpose=$(plutil -extract "$key" raw -expect string "$plist")
+            test -n "$purpose"
+          done
           ditto -c -k --keepParent "$archive" FleetDesk-Control-iOS.xcarchive.zip
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:

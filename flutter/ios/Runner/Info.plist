@@ -28,8 +28,12 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Le lecteur de codes QR utilise l’appareil photo pour lire le code de configuration du serveur d’assistance. La connexion par identifiant ne nécessite pas cet accès.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>FleetDesk peut se connecter directement au téléphone Android assisté sur le même réseau.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Le lecteur de codes QR utilise la photothèque pour lire le code de configuration du serveur d’assistance dans une image que vous choisissez. La connexion par identifiant ne nécessite pas cet accès.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
